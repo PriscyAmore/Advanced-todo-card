@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Todo Card</title>
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #101018;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      font-family: sans-serif;
+    }
+
+    article[data-testid="test-todo-card"] {
+      background: #1b1b26;
+      border: 1.5px solid #2b2b3a;
+      border-radius: 18px;
+      padding: 28px 26px 24px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    /* ── HEADER ── */
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .complete-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #888898;
+      cursor: pointer;
+    }
+
+    input[data-testid="test-todo-complete-toggle"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #e8ff47;
+      flex-shrink: 0;
+    }
+
+    input[data-testid="test-todo-complete-toggle"]:focus-visible {
+      outline: 2px solid #e8ff47;
+      outline-offset: 3px;
+    }
+
+    /* ── TITLE ── */
+    h2[data-testid="test-todo-title"] {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ededf5;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      transition: color 0.2s, text-decoration 0.2s;
+    }
+
+    article.done h2[data-testid="test-todo-title"] {
+      text-decoration: line-through;
+      color: #6b6b80;
+    }
+
+    /* ── PRIORITY INDICATOR ── */
+    [data-testid="test-todo-priority-indicator"] {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .priority-low    { background: #4caf50; }
+    .priority-medium { background: #ffb300; }
+    .priority-high   { background: #ff4d6d; }
+
+    /* ── PRIORITY BADGE ── */
+    span[data-testid="test-todo-priority"] {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(255, 77, 109, 0.12);
+      color: #ff4d6d;
+      border: 1px solid rgba(255, 77, 109, 0.25);
+      margin-bottom: 12px;
+    }
+
+    /* ── EXPAND / COLLAPSE ── */
+    [data-testid="test-todo-expand-toggle"] {
+      background: none;
+      border: none;
+      color: #4dc8ff;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 6px;
+      text-decoration: underline;
+    }
+
+    [data-testid="test-todo-expand-toggle"]:focus-visible {
+      outline: 2px solid #e8ff47;
+      outline-offset: 2px;
+    }
+
+    [data-testid="test-todo-collapsible-section"] {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.3s ease;
+    }
+
+    [data-testid="test-todo-collapsible-section"].expanded {
+      max-height: 500px;
+    }
+
+    /* ── DESCRIPTION ── */
+    p[data-testid="test-todo-description"] {
+      font-size: 0.875rem;
+      color: #a0a0b5;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    article.done p[data-testid="test-todo-description"] {
+      opacity: 0.5;
+    }
+
+    /* ── META GRID ── */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px 12px;
+      margin-bottom: 14px;
+    }
+
+    .meta-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #55556a;
+    }
+
+    time[data-testid="test-todo-due-date"] {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #4dc8ff;
+      display: block;
+    }
+
+    article.overdue time[data-testid="test-todo-due-date"] {
+      color: #ff4d6d;
+    }
+
+    span[data-testid="test-todo-time-remaining"] {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #e8ff47;
+      display: block;
+    }
+
+    span[data-testid="test-todo-status"] {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #f0f0f5;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    span[data-testid="test-todo-status"]::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #b57aff;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    article.done span[data-testid="test-todo-status"]::before {
+      background: #26de81;
+    }
+
+    /* ── OVERDUE INDICATOR ── */
+    [data-testid="test-todo-overdue-indicator"] {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #ff4d6d;
+      background: rgba(255, 77, 109, 0.12);
+      border: 1px solid rgba(255, 77, 109, 0.25);
+      padding: 2px 8px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-top: 4px;
+      grid-column: span 3;
+    }
+
+    /* ── STATUS CONTROL ── */
+    [data-testid="test-todo-status-control"] {
+      background: #101018;
+      color: #f0f0f5;
+      border: 1.5px solid #2b2b3a;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      grid-column: span 3;
+      margin-top: 6px;
+    }
+
+    [data-testid="test-todo-status-control"]:focus-visible {
+      outline: 2px solid #e8ff47;
+      outline-offset: 2px;
+    }
+
+    /* ── SR-ONLY ── */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+    }
+
+    /* ── TAGS ── */
+    ul[data-testid="test-todo-tags"] {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    ul[data-testid="test-todo-tags"] li {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #888898;
+    }
+
+    /* ── ACTIONS ── */
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    button[data-testid="test-todo-edit-button"],
+    button[data-testid="test-todo-delete-button"] {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button[data-testid="test-todo-edit-button"] {
+      background: rgba(77, 200, 255, 0.08);
+      border-color: rgba(77, 200, 255, 0.2);
+      color: #4dc8ff;
+    }
+
+    button[data-testid="test-todo-delete-button"] {
+      background: rgba(255, 77, 109, 0.08);
+      border-color: rgba(255, 77, 109, 0.2);
+      color: #ff4d6d;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #e8ff47;
+      outline-offset: 3px;
+    }
+
+    /* ── EDIT FORM ── */
+    [data-testid="test-todo-edit-form"] {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    [data-testid="test-todo-edit-form"] label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.7rem;
+      color: #55556a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    [data-testid="test-todo-edit-form"] input,
+    [data-testid="test-todo-edit-form"] textarea,
+    [data-testid="test-todo-edit-form"] select {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #2b2b3a;
+      background: #101018;
+      color: #ededf5;
+      font-size: 0.85rem;
+      font-family: sans-serif;
+    }
+
+    [data-testid="test-todo-edit-form"] input:focus,
+    [data-testid="test-todo-edit-form"] textarea:focus,
+    [data-testid="test-todo-edit-form"] select:focus {
+      outline: 2px solid #e8ff47;
+      outline-offset: 2px;
+    }
+
+    [data-testid="test-todo-save-button"] {
+      background: rgba(232, 255, 71, 0.12);
+      border: 1.5px solid rgba(232, 255, 71, 0.3);
+      color: #e8ff47;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    [data-testid="test-todo-cancel-button"] {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      color: #888898;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    @media (max-width: 480px) {
+      article[data-testid="test-todo-card"] {
+        padding: 20px 16px;
+      }
+
+      h2[data-testid="test-todo-title"] {
+        font-size: 1rem;
+      }
+
+      .meta-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      [data-testid="test-todo-save-button"],
+      [data-testid="test-todo-cancel-button"] {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<article data-testid="test-todo-card" data-priority="High">
+
+  <!-- CHECKBOX -->
+  <div class="card-header">
+    <label class="complete-row">
+      <input
+        type="checkbox"
+        data-testid="test-todo-complete-toggle"
+        aria-label="Mark task as complete"
+      />
+      <span class="sr-only">Mark complete</span>
+      Mark complete
+    </label>
+  </div>
+
+  <!-- TITLE -->
+  <h2 data-testid="test-todo-title">Submit HNG Stage 0 Task</h2>
+
+  <!-- PRIORITY INDICATOR + BADGE -->
+  <div style="display:flex; align-items:center; margin-bottom:12px;">
+    <span
+      data-testid="test-todo-priority-indicator"
+      class="priority-high"
+    ></span>
+    <span data-testid="test-todo-priority">High</span>
+  </div>
+
+  <!-- EXPAND TOGGLE -->
+  <button
+    data-testid="test-todo-expand-toggle"
+    aria-expanded="false"
+    aria-controls="desc"
+  >
+    Show description
+  </button>
+
+  <!-- COLLAPSIBLE DESCRIPTION -->
+  <div
+    data-testid="test-todo-collapsible-section"
+    id="desc"
+  >
+    <p data-testid="test-todo-description">
+      Build a clean and testable todo card component.
+    </p>
+  </div>
+
+  <!-- META GRID -->
+  <div class="meta-grid">
+    <span class="meta-label">Due date</span>
+    <span class="meta-label">Time left</span>
+    <span class="meta-label">Status</span>
+
+    <time
+      data-testid="test-todo-due-date"
+      datetime="2026-04-20T18:00:00Z"
+    >
+      Apr 20, 2026
+    </time>
+
+    <span
+      data-testid="test-todo-time-remaining"
+      aria-live="polite"
+    >
+      Due in 3 days
+    </span>
+
+    <span
+      data-testid="test-todo-status"
+      aria-label="Status: In Progress"
+    >
+      In Progress
+    </span>
+
+    <span
+      data-testid="test-todo-overdue-indicator"
+      hidden
+    >
+      Overdue
+    </span>
+
+    <select
+      data-testid="test-todo-status-control"
+      aria-label="Change task status"
+    >
+      <option value="Pending">Pending</option>
+      <option value="In Progress" selected>In Progress</option>
+      <option value="Done">Done</option>
+    </select>
+  </div>
+
+  <!-- TAGS -->
+  <ul data-testid="test-todo-tags" role="list">
+    <li data-testid="test-todo-tag-work">Work</li>
+    <li data-testid="test-todo-tag-urgent">Urgent</li>
+  </ul>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <button
+      data-testid="test-todo-edit-button"
+      aria-label="Edit task"
+    >
+      Edit
+    </button>
+    <button
+      data-testid="test-todo-delete-button"
+      aria-label="Delete task"
+    >
+      Delete
+    </button>
+  </div>
+
+  <!-- EDIT FORM -->
+  <form data-testid="test-todo-edit-form" hidden>
+
+    <label>
+      Title
+      <input
+        type="text"
+        data-testid="test-todo-edit-title-input"
+      >
+    </label>
+
+    <label>
+      Description
+      <textarea
+        data-testid="test-todo-edit-description-input"
+      ></textarea>
+    </label>
+
+    <label>
+      Priority
+      <select data-testid="test-todo-edit-priority-select">
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High" selected>High</option>
+      </select>
+    </label>
+
+    <label>
+      Due Date
+      <input
+        type="datetime-local"
+        data-testid="test-todo-edit-due-date-input"
+      >
+    </label>
+
+    <button type="button" data-testid="test-todo-save-button">Save</button>
+    <button type="button" data-testid="test-todo-cancel-button">Cancel</button>
+
+  </form>
+
+</article>
+
+<script>
+  // ── ELEMENTS ──
+  const card         = document.querySelector('[data-testid="test-todo-card"]');
+  const toggle       = document.querySelector('[data-testid="test-todo-complete-toggle"]');
+  const status       = document.querySelector('[data-testid="test-todo-status"]');
+  const statusCtrl   = document.querySelector('[data-testid="test-todo-status-control"]');
+  const editBtn      = document.querySelector('[data-testid="test-todo-edit-button"]');
+  const deleteBtn    = document.querySelector('[data-testid="test-todo-delete-button"]');
+  const editForm     = document.querySelector('[data-testid="test-todo-edit-form"]');
+  const saveBtn      = document.querySelector('[data-testid="test-todo-save-button"]');
+  const cancelBtn    = document.querySelector('[data-testid="test-todo-cancel-button"]');
+  const titleEl      = document.querySelector('[data-testid="test-todo-title"]');
+  const descEl       = document.querySelector('[data-testid="test-todo-description"]');
+  const priorityEl   = document.querySelector('[data-testid="test-todo-priority"]');
+  const priorityDot  = document.querySelector('[data-testid="test-todo-priority-indicator"]');
+  const overdueEl    = document.querySelector('[data-testid="test-todo-overdue-indicator"]');
+  const expandToggle = document.querySelector('[data-testid="test-todo-expand-toggle"]');
+  const collapsible  = document.querySelector('[data-testid="test-todo-collapsible-section"]');
+  const timeEl       = document.querySelector('[data-testid="test-todo-time-remaining"]');
+  const editTitleIn  = document.querySelector('[data-testid="test-todo-edit-title-input"]');
+  const editDescIn   = document.querySelector('[data-testid="test-todo-edit-description-input"]');
+  const editPriIn    = document.querySelector('[data-testid="test-todo-edit-priority-select"]');
+  const editDateIn   = document.querySelector('[data-testid="test-todo-edit-due-date-input"]');
+
+  // ── 1. TIME REMAINING ──
+  let DUE_DATE = new Date('2026-04-20T18:00:00Z');
+  let timerInterval = null;
+
+  function updateTimeRemaining() {
+    if (toggle.checked) return;
+
+    const diff  = DUE_DATE - new Date();
+    const abs   = Math.abs(diff);
+    const mins  = Math.floor(abs / 60000);
+    const hours = Math.floor(abs / 3600000);
+    const days  = Math.floor(abs / 86400000);
+
+    if (diff <= 0) {
+      card.classList.add('overdue');
+      overdueEl.hidden = false;
+      if (mins < 1)        timeEl.textContent = 'Due now!';
+      else if (hours < 1)  timeEl.textContent = `Overdue by ${mins} minute${mins !== 1 ? 's' : ''}`;
+      else if (days < 1)   timeEl.textContent = `Overdue by ${hours} hour${hours !== 1 ? 's' : ''}`;
+      else                 timeEl.textContent = `Overdue by ${days} day${days !== 1 ? 's' : ''}`;
+    } else {
+      card.classList.remove('overdue');
+      overdueEl.hidden = true;
+      if (mins < 1)        timeEl.textContent = 'Due now!';
+      else if (hours < 1)  timeEl.textContent = `Due in ${mins} minute${mins !== 1 ? 's' : ''}`;
+      else if (hours < 24) timeEl.textContent = `Due in ${hours} hour${hours !== 1 ? 's' : ''}`;
+      else if (days === 1) timeEl.textContent = 'Due tomorrow';
+      else                 timeEl.textContent = `Due in ${days} days`;
+    }
+  }
+
+  function startTimer() {
+    updateTimeRemaining();
+    timerInterval = setInterval(updateTimeRemaining, 30000);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    timeEl.textContent = 'Completed';
+    overdueEl.hidden = true;
+    card.classList.remove('overdue');
+  }
+
+  startTimer();
+
+  // ── 2. EXPAND / COLLAPSE ──
+  expandToggle.addEventListener('click', () => {
+    const isExpanded = collapsible.classList.contains('expanded');
+    if (isExpanded) {
+      collapsible.classList.remove('expanded');
+      expandToggle.setAttribute('aria-expanded', 'false');
+      expandToggle.textContent = 'Show description';
+    } else {
+      collapsible.classList.add('expanded');
+      expandToggle.setAttribute('aria-expanded', 'true');
+      expandToggle.textContent = 'Hide description';
+    }
+  });
+
+  // ── 3. PRIORITY INDICATOR ──
+  function updatePriorityIndicator(value) {
+    priorityDot.className = '';
+    if (value === 'Low')    priorityDot.classList.add('priority-low');
+    if (value === 'Medium') priorityDot.classList.add('priority-medium');
+    if (value === 'High')   priorityDot.classList.add('priority-high');
+  }
+
+  // ── 4. STATUS SYNC ──
+  function setStatus(value) {
+    status.textContent = value;
+    status.setAttribute('aria-label', `Status: ${value}`);
+    statusCtrl.value = value;
+
+    if (value === 'Done') {
+      toggle.checked = true;
+      card.classList.add('done');
+      stopTimer();
+    } else {
+      toggle.checked = false;
+      card.classList.remove('done');
+      startTimer();
+    }
+  }
+
+  // ── 5. CHECKBOX ──
+  toggle.addEventListener('change', () => {
+    if (toggle.checked) {
+      setStatus('Done');
+    } else {
+      setStatus('Pending');
+    }
+  });
+
+  // ── 6. STATUS CONTROL ──
+  statusCtrl.addEventListener('change', () => {
+    setStatus(statusCtrl.value);
+  });
+
+  // ── 7. EDIT MODE ──
+  editBtn.addEventListener('click', () => {
+    editTitleIn.value = titleEl.textContent.trim();
+    editDescIn.value  = descEl.textContent.trim();
+    editPriIn.value   = priorityEl.textContent.trim();
+    editForm.hidden   = false;
+    editBtn.hidden    = true;
+    editTitleIn.focus();
+  });
+
+  saveBtn.addEventListener('click', () => {
+    const newPriority = editPriIn.value;
+    titleEl.textContent    = editTitleIn.value;
+    descEl.textContent     = editDescIn.value;
+    priorityEl.textContent = newPriority;
+    card.setAttribute('data-priority', newPriority);
+    updatePriorityIndicator(newPriority);
+
+    if (editDateIn.value) {
+      DUE_DATE = new Date(editDateIn.value);
+      clearInterval(timerInterval);
+      startTimer();
+    }
+
+    editForm.hidden = true;
+    editBtn.hidden  = false;
+    editBtn.focus();
+  });
+
+  cancelBtn.addEventListener('click', () => {
+    editForm.hidden = true;
+    editBtn.hidden  = false;
+    editBtn.focus();
+  });
+
+  // ── 8. DELETE ──
+  deleteBtn.addEventListener('click', () => {
+    deleteBtn.textContent = 'Deleted ✓';
+    deleteBtn.style.opacity = '0.5';
+    deleteBtn.disabled = true;
+  });
+</script>
+
+</body>
+</html>
+
+
